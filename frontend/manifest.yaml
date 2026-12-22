@@ -117,7 +117,7 @@ spec:
     spec:
       containers:
       - name: frontend
-        image: joindevops/frontend:v1
+        image: hariprasad123456/frontend:1.1.1
         resources:
           requests:
             cpu: 100m
