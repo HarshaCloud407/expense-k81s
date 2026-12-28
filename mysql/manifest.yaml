@@ -3,37 +3,28 @@ kind: Deployment
 metadata:
   name: mysql
   namespace: expense
+  # labels of deployment resource
   labels:
     app: mysql
-    tier: db
+    tier: mysql
     project: expense
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: mysql
-      tier: db
+      tier: mysql
       project: expense
   template:
     metadata:
       labels:
         app: mysql
-        tier: db
+        tier: mysql
         project: expense
     spec:
       containers:
-      - name: mysql
+      - name: nginx
         image: hariprasad123456/mysql:1.1.1
-        readinessProbe:
-          tcpSocket:
-            port: 3306
-          initialDelaySeconds: 15
-          periodSeconds: 10
-        livenessProbe:
-          tcpSocket:
-            port: 3306
-          initialDelaySeconds: 15
-          periodSeconds: 10
 ---
 kind: Service
 apiVersion: v1
@@ -41,12 +32,32 @@ metadata:
   name: mysql
   namespace: expense
 spec:
-  selector:
+  selector: # labels are used as selectors
     app: mysql
-    tier: db
+    tier: mysql
     project: expense
   ports:
-  - name: mysql-port
-    protocol: TCP
+  - protocol: TCP
     port: 3306 # service port
-    targetPort: 3306 # container port
+    targetPort: 3306
+
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: mysql
+  namespace: expense
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: mysql
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
